@@ -47,6 +47,7 @@ public class ServerMain {
 			server.register(selector, SelectionKey.OP_ACCEPT);
 			System.out.printf("In ascolto sulla porta: %d\n", PORT);
 			BlockingQueue<SelectionKey> blockingQueue = new LinkedBlockingQueue<SelectionKey>();
+			BlockingQueue<SelectionKey> chiaviDaRiattivare = new LinkedBlockingQueue<SelectionKey>();
 			MonitorAccounts accounts = new MonitorAccounts();
 			accounts.SetIntervalTime(INTERVALLO_RANK_STORE);
 			accounts.Load();
@@ -56,44 +57,51 @@ public class ServerMain {
 			ExecutorService threadPool =  Executors.newFixedThreadPool(4);
 
 			for(int i=0; i<4; i++) {
-				threadPool.execute(new ManagerSelect(blockingQueue, selector, accounts, hotels));
+				threadPool.execute(new ManagerSelect(blockingQueue, chiaviDaRiattivare, selector, accounts, hotels));
 			}
 
 			long ultimoAggiornamento = System.currentTimeMillis();
 
 			while(true) {
-			    long tempoTrascorso = System.currentTimeMillis() - ultimoAggiornamento;
-			    long tempoRimasto = (INTERVALLO_RANK_STORE * 1000) - tempoTrascorso;
-			    
-			    if (tempoRimasto <= 0) tempoRimasto = 1; 
-			    int n = selector.select(tempoRimasto); 
-			
-			    // Gestione del Timer (Salvataggio e Ranking) se il tempo è scaduto
-			    if (System.currentTimeMillis() - ultimoAggiornamento >= (INTERVALLO_RANK_STORE * 1000)) {
-			        accounts.Store();
-			        hotels.Store();
-			        ultimoAggiornamento = System.currentTimeMillis();
-			        System.out.println("Backup periodico e aggiornamento ranking completato.");
-			    }
-			
-			    if (n == 0) continue; // Se si era svegliato solo per il timeout, torna a inizio ciclo
-			
-			    Set<SelectionKey> keys = selector.selectedKeys();
-			    Iterator<SelectionKey> iter = keys.iterator();
-			
-			    while(iter.hasNext()) {
-			        SelectionKey key = iter.next();
-			        iter.remove();
-			
-			        if (key.isValid()) {
-			            // Prima di passare la chiave al thread pool, disattiviamo temporaneamente il suo interesse
-			            // in modo che i prossimi select() non la vedano finché il thread slave non ha finito di lavorarla.
-			            int interestOps = key.interestOps();
-			            key.interestOps(0); 
-			            // Passiamo la chiave alla coda (il ManagerSelect dovrà poi fare key.interestOps(interestOps) alla fine)
-			            blockingQueue.add(key);
-			        }
-			    }
+    			// 1. Prima di dormire su select(), riattiva tutte le chiavi completate dai thread worker!
+    			SelectionKey keyToRestore;
+    			while ((keyToRestore = chiaviDaRiattivare.poll()) != null) {
+					if (keyToRestore.isValid()) {
+						int op = (keyToRestore.channel() instanceof ServerSocketChannel) 
+						? SelectionKey.OP_ACCEPT 
+						: SelectionKey.OP_READ;
+						keyToRestore.interestOps(op);
+        			}
+    			}
+
+				long tempoTrascorso = System.currentTimeMillis() - ultimoAggiornamento;
+				long tempoRimasto = (INTERVALLO_RANK_STORE * 1000) - tempoTrascorso;
+				if (tempoRimasto <= 0) tempoRimasto = 1; 
+
+				int n = selector.select(tempoRimasto); 
+
+				// Gestione del Timer (Salvataggio e Ranking)
+				if (System.currentTimeMillis() - ultimoAggiornamento >= (INTERVALLO_RANK_STORE * 1000)) {
+					accounts.Store();
+					hotels.Store();
+					ultimoAggiornamento = System.currentTimeMillis();
+					System.out.println("Backup periodico e aggiornamento ranking completato.");
+				}
+
+				if (n == 0) continue;
+
+				Set<SelectionKey> keys = selector.selectedKeys();
+				Iterator<SelectionKey> iter = keys.iterator();
+
+				while(iter.hasNext()) {
+					SelectionKey key = iter.next();
+					iter.remove();
+
+					if (key.isValid()) {
+						key.interestOps(0); 
+						blockingQueue.add(key);
+					}
+				}
 			}
 		}catch(Exception e) {
 			e.printStackTrace();

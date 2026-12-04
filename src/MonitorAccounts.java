@@ -19,8 +19,8 @@ import com.google.gson.reflect.TypeToken;
  *
  */
 public class MonitorAccounts extends Monitor{
-
-	final static String filePath="UsersFile";
+	
+	final static String filePath = "data/UsersFile";
 	LinkedList<UserInfo> users=new LinkedList<UserInfo>();
 
 	/**

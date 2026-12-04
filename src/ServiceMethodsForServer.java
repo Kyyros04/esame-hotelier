@@ -32,7 +32,7 @@ public class ServiceMethodsForServer extends ServiceMethods{
 
 			String message="";
 			if(!accounts.AddNewRegistration(account)){
-				message="nome utente già preso";
+				message="nome utente gia' preso";
 			}{
 				message="registrato";
 			}
@@ -81,7 +81,7 @@ public class ServiceMethodsForServer extends ServiceMethods{
 				accounts.RemAccount(acc);
 				acc="y"+SEPARATOR+"Utente sloggato";
 			}else
-				acc="n"+SEPARATOR+"Per sloggare dovevi essere già loggato";
+				acc="n"+SEPARATOR+"Per sloggare dovevi essere gia' loggato";
 
 			ByteBuffer buffer = ByteBuffer.wrap(acc.getBytes(ENCODE));
 			channel.write(buffer);
@@ -103,7 +103,7 @@ public class ServiceMethodsForServer extends ServiceMethods{
 			String messageFromServer;
 
 			if(argsClient.length!=2) {
-				messageFromServer="Numero argomenti non validi. Servono il nome dell'hotel e della città esistenti";
+				messageFromServer="Numero argomenti non validi. Servono il nome dell'hotel e della citta' esistenti";
 			}
 			else
 				messageFromServer = SearchHotel(argsClient[0], argsClient[1]);
@@ -141,7 +141,7 @@ public class ServiceMethodsForServer extends ServiceMethods{
 			String messageFromServer;
 
 			if(argsClient.length!=3) {
-				messageFromServer="Argomenti non validi. Devono essere inseriti nome hotel, città e la recensione\n";
+				messageFromServer="Argomenti non validi. Devono essere inseriti nome hotel, citta' e la recensione\n";
 			}
 			else
 				if(IsUserLoged(channel)){
@@ -273,7 +273,7 @@ public class ServiceMethodsForServer extends ServiceMethods{
 			text+=h.toString();
 		}
 		
-		return find ? text : "città non trovata, ricontrollare i dati inseriti";
+		return find ? text : "citta' non trovata, ricontrollare i dati inseriti";
 	}
 
 	/**

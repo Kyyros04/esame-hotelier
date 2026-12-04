@@ -6,6 +6,22 @@ The system leverages a **Client-Server architecture** allowing users to search f
 
 ---
 
+## Project Structure
+
+```text
+esame-hotelier/
+├── data/               # JSON persistence files (Hotels.json, UsersFile)
+├── docs/               # Project specifications and technical report (PDF)
+├── lib/                # External dependencies (gson-2.8.2.jar)
+├── scripts/            # Automation scripts for building and running
+│   ├── Windows/        # .bat scripts for Windows
+│   └── LinuxMacOS/     # .sh scripts for Linux and macOS
+├── src/                # Java source files (.java)
+└── bin/                # Compiled bytecode (.class, auto-generated)
+```
+
+---
+
 ## Architectural Overview & Design Choices
 
 The platform splits tasks across two main components communicating over mixed networking protocols (`TCP/IP` and `UDP Multicast`):
@@ -45,8 +61,25 @@ The score calculation employs custom step increments (**Valore Scaglione**) comb
 ### External Dependencies
 * **Google Gson** (`gson-2.8.2.jar`) for JSON parsing and object serialization.
 
-### Compilation from Terminal
-Ensure your external `.jar` dependencies are placed inside a `lib/` directory or the current root, then execute:
+### Quick Start via Scripts (Recommended / compilation and execution automated)
+
+#### Windows
+```bat
+scripts\Windows\build.bat
+scripts\Windows\run-server.bat
+scripts\Windows\run-client.bat
+```
+
+#### Linux / macOS
+```bash
+chmod +x scripts/LinuxMacOS/*.sh
+./scripts/LinuxMacOS/build.sh
+./scripts/LinuxMacOS/run-server.sh
+./scripts/LinuxMacOS/run-client.sh
+```
+
+### Compilation from Terminal (manual compilation)
+Ensure `gson-2.8.2.jar` is placed inside the `lib/` directory, then execute from the project root:
 
 ```bash
 # Compile Server
@@ -56,7 +89,7 @@ javac -cp .:gson-2.8.2.jar ServerMain.java
 javac -cp .:gson-2.8.2.jar ClientMain.java
 ```
 
-### Running the Applications
+### Running the Applications (manual execution)
 Both applications feature **optional configuration arguments**. If arguments are omitted, the software gracefully loads predefined fallback parameters. 
 
 NB!!: args6 is been removed. [ INTERVALLO_SLEEPS ]

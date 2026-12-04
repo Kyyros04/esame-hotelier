@@ -15,14 +15,15 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
+
 /**
  * Estensione di Monitor. Utilizzato per la gestione degli hotel e condiviso tra i thread. Permette storage e load degli hotel in memoria permanente e aggiornare periodicamente in base all'intervallo di tempo settato.
  * @author edoardo
  *
  */
 public class MonitorHotels extends Monitor{
-
-	final static String filePath="Hotels.json";
+	
+	final static String filePath= "data/Hotels.json";
 
 	LinkedList<Hotel> hotels = new LinkedList<Hotel>();
 

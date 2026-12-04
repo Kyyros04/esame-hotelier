@@ -1,0 +1,23 @@
+# File compilati e cartella di output
+bin/
+*.class
+
+# File di sistema operativo (Windows e macOS)
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Cartelle e file di configurazione degli IDE (VS Code, Eclipse, IntelliJ)
+.vscode/
+.settings/
+.classpath
+.project
+.idea/
+*.iml
+
+# Log temporanei
+*.log
+
+# Dati dinamici / Credenziali locali
+data/UsersFile
+UsersFile

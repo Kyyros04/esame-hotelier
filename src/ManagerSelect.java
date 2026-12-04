@@ -13,6 +13,7 @@ import java.util.concurrent.BlockingQueue;
  */
 public class ManagerSelect implements Runnable{
 	BlockingQueue<SelectionKey> blockingQueue;
+	BlockingQueue<SelectionKey> chiaviDaRiattivare;
 	Selector selector;
 	MonitorAccounts accounts; 
 	MonitorHotels hotels;
@@ -24,8 +25,9 @@ public class ManagerSelect implements Runnable{
 	 * @param accounts MonitorAccounts Risorsa condivisa dai thread per gestire gli utenti.
 	 * @param hotels MonitorHotels Risorsa condivisa dai thread per gestire gli hotel.
 	 */
-	public ManagerSelect(BlockingQueue<SelectionKey> blockingQueue, Selector selector, MonitorAccounts accounts, MonitorHotels hotels) {
+	public ManagerSelect(BlockingQueue<SelectionKey> blockingQueue, BlockingQueue<SelectionKey> chiaviDaRiattivare, Selector selector, MonitorAccounts accounts, MonitorHotels hotels) {
 		this.blockingQueue = blockingQueue;
+		this.chiaviDaRiattivare = chiaviDaRiattivare;
 		this.selector = selector;
 		this.accounts=accounts;
 		this.hotels=hotels;
@@ -39,10 +41,14 @@ public class ManagerSelect implements Runnable{
 			try {
 				key=blockingQueue.take();
 				System.out.printf("Thread %s ha preso una key\n",Thread.currentThread().getName());
-			}catch(Exception e ) {e.printStackTrace();}
+			} catch(Exception e ) 
+				{	
+					e.printStackTrace(); 
+					continue;
+				}
 			if(!key.isValid()) {
 				System.out.println("key is not valid");
-				return;
+				continue;
 			}
 			if(key.isAcceptable()) {
 				AcceptSelect(key);
@@ -71,7 +77,17 @@ public class ManagerSelect implements Runnable{
 			bufferClient.clear();
 			bufferClient = ByteBuffer.wrap("---\nBenvenuto su Hotelier\n\n---\n".getBytes());
 			client.write(bufferClient);
-		}catch(Exception e) {e.printStackTrace();}
+		} catch(Exception e) 
+		{
+			e.printStackTrace();
+		}
+		finally {
+			// Riattiva l'ascolto per nuove connessioni sul ServerSocketChannel
+			if(key.isValid()) {
+				chiaviDaRiattivare.add(key);
+				selector.wakeup();
+			}
+		}
 	}
 	
 	/**
@@ -86,7 +102,16 @@ public class ManagerSelect implements Runnable{
 			ServiceMethodsForServer methods = new ServiceMethodsForServer(null ,key, accounts, hotels);
 			methods.DoService(service);
 			
-		}catch(Exception e) { key.cancel(); e.printStackTrace();}
+			if(key.isValid()) {
+				chiaviDaRiattivare.add(key);
+				selector.wakeup();
+			}
+			
+		}catch(Exception e) { 
+			key.cancel(); 
+			selector.wakeup();
+			e.printStackTrace();
+		}
 	}
 	
 	/**
